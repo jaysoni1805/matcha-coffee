@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useScroll, useTransform, useMotionValueEvent, useSpring, motion } from 'framer-motion';
 
 export const MatchaCanvas = () => {
@@ -51,7 +51,7 @@ export const MatchaCanvas = () => {
     preloadImages();
   }, []);
 
-  const renderFrame = (index: number) => {
+  const renderFrame = useCallback((index: number) => {
     const canvas = canvasRef.current;
     if (!canvas || images.length === 0) return;
     
@@ -94,7 +94,7 @@ export const MatchaCanvas = () => {
 
       context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
     }
-  };
+  }, [images]);
 
   useMotionValueEvent(frameIndex, "change", (latest) => {
     renderFrame(latest);
@@ -125,7 +125,7 @@ export const MatchaCanvas = () => {
     handleResize();
 
     return () => window.removeEventListener('resize', handleResize);
-  }, [loaded, images]);
+  }, [loaded, images, renderFrame, frameIndex]);
 
   return (
     <motion.div 
